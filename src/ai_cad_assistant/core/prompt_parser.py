@@ -8,7 +8,7 @@ into structured engineering dimensions.
 
 import re
 
-from core.design_spec import BoxSpec
+from ai_cad_assistant.core.design_spec import BoxSpec
 
 
 def parse_box_prompt(prompt: str) -> BoxSpec:

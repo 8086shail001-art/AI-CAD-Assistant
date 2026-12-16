@@ -3,12 +3,16 @@
 
 # Python cache files
 __pycache__/
-*.pyc
+*.py[cod]
 
 # Environment variables and API keys
 .env
 
 # VS Code local settings
 .vscode/
+
 # FreeCAD backup files
 *.FCBak
+
+# Duplicate project archive
+src/ai_cad_assistant - Copy.zip

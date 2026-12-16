@@ -1,25 +1,56 @@
+
 """
 FreeCAD sketch builder.
 
-Creates a rectangular sketch with dimensional constraints.
+Creates fully constrained rectangular sketches.
 """
 
+import math
 import FreeCAD as App
 import Sketcher
 import Part
 
-def create_rectangle_sketch(document, length, width):
-    """Create a fully constrained rectangular sketch."""
 
-    if length <= 0 or width <= 0:
-        raise ValueError("Length and width must be positive.")
+def _validate_dimension(value, name):
+    """Validate an individual sketch dimension."""
+
+    if isinstance(value, bool):
+        raise ValueError(
+            f"{name} must be a numeric dimension."
+        )
+
+    try:
+        value = float(value)
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError(
+            f"{name} must be a valid numeric dimension."
+        ) from None
+
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError(
+            f"{name} must be finite and positive."
+        )
+
+    return value
+
+
+def create_rectangle_sketch(
+    document,
+    length,
+    width,
+    label="Base Rectangle Sketch"
+):
+    """Create and validate a fully constrained rectangle."""
+
+    length = _validate_dimension(length, "Length")
+    width = _validate_dimension(width, "Width")
 
     sketch = document.addObject(
         "Sketcher::SketchObject",
         "BaseSketch"
     )
 
-    sketch.Label = "Base Rectangle Sketch"
+    sketch.Label = label
 
     points = [
         App.Vector(0, 0, 0),
@@ -37,34 +68,47 @@ def create_rectangle_sketch(document, length, width):
             False
         )
 
-    # Connect the four lines.
+    # Connect rectangle edges.
     for i in range(4):
         sketch.addConstraint(
-            Sketcher.Constraint("Coincident", i, 2, (i + 1) % 4, 1)
+            Sketcher.Constraint(
+                "Coincident", i, 2, (i + 1) % 4, 1
+            )
         )
 
-    # Make opposite sides horizontal and vertical.
-    sketch.addConstraint(Sketcher.Constraint("Horizontal", 0))
-    sketch.addConstraint(Sketcher.Constraint("Vertical", 1))
-    sketch.addConstraint(Sketcher.Constraint("Horizontal", 2))
-    sketch.addConstraint(Sketcher.Constraint("Vertical", 3))
+    # Horizontal and vertical relationships.
+    sketch.addConstraint(
+        Sketcher.Constraint("Horizontal", 0)
+    )
+    sketch.addConstraint(
+        Sketcher.Constraint("Vertical", 1)
+    )
+    sketch.addConstraint(
+        Sketcher.Constraint("Horizontal", 2)
+    )
+    sketch.addConstraint(
+        Sketcher.Constraint("Vertical", 3)
+    )
 
-    # Set rectangle dimensions.
-    sketch.addConstraint(Sketcher.Constraint("Distance", 0, length))
-    sketch.addConstraint(Sketcher.Constraint("Distance", 1, width))
+    # Dimensional constraints.
+    sketch.addConstraint(
+        Sketcher.Constraint("Distance", 0, length)
+    )
+    sketch.addConstraint(
+        Sketcher.Constraint("Distance", 1, width)
+    )
 
-    # Anchor the rectangle at the origin.
-    sketch.addConstraint(Sketcher.Constraint("Coincident", 0, 1, -1, 1))
+    # Anchor first vertex to the origin.
+    sketch.addConstraint(
+        Sketcher.Constraint("Coincident", 0, 1, -1, 1)
+    )
 
     document.recompute()
 
-    # Validate sketch geometry.
     if not sketch.Shape.isValid():
         raise RuntimeError("Sketch geometry is invalid.")
 
-    # Verify that all sketch degrees of freedom are constrained.
     if not sketch.FullyConstrained:
         raise RuntimeError("Sketch is not fully constrained.")
 
     return sketch
-    

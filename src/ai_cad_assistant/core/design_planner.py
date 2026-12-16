@@ -5,8 +5,8 @@ CAD-independent design planner.
 
 from dataclasses import dataclass
 
-from core.design_spec import BoxSpec
-from core.prompt_parser import parse_box_prompt
+from ai_cad_assistant.core.design_spec import BoxSpec
+from ai_cad_assistant.core.prompt_parser import parse_box_prompt
 
 
 @dataclass
